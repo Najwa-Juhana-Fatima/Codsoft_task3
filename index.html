@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe with AI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .status {
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 30px;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 10px;
+            margin: 20px auto;
+            max-width: 300px;
+        }
+        
+        .cell {
+            width: 90px;
+            height: 90px;
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cell:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+        
+        .cell.x {
+            color: #ff5252;
+        }
+        
+        .cell.o {
+            color: #2196f3;
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        button {
+            background-color: #ff5252;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        button:hover {
+            background-color: #ff1744;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .difficulty {
+            margin: 15px 0;
+        }
+        
+        select {
+            padding: 10px 15px;
+            border-radius: 50px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #ff5252;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            position: relative;
+        }
+        
+        .instructions li:before {
+            content: "•";
+            color: #ff5252;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        .winning-cell {
+            animation: pulse 1.5s infinite;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 500px) {
+            .cell {
+                width: 80px;
+                height: 80px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tic-Tac-Toe</h1>
+        
+        <div class="difficulty">
+            <select id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard" selected>Hard (Unbeatable)</option>
+            </select>
+        </div>
+        
+        <div class="status" id="status">Your turn (X)</div>
+        
+        <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="restart">Restart Game</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Play:</h3>
+            <ul>
+                <li>You are X, and the AI is O</li>
+                <li>Click on an empty cell to make your move</li>
+                <li>Try to get three X's in a row (horizontally, vertically, or diagonally)</li>
+                <li>On Hard difficulty, the AI uses the Minimax algorithm and is unbeatable</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game elements
+            const statusDisplay = document.getElementById('status');
+            const cells = document.querySelectorAll('.cell');
+            const restartButton = document.getElementById('restart');
+            const difficultySelect = document.getElementById('difficulty');
+            
+            // Game variables
+            let gameActive = true;
+            let currentPlayer = 'X';
+            let gameState = ['', '', '', '', '', '', '', '', ''];
+            
+            // Winning conditions
+            const winningConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                [0, 4, 8], [2, 4, 6]             // diagonals
+            ];
+            
+            // Messages
+            const winMessage = () => `You won!`;
+            const loseMessage = () => `AI won!`;
+            const drawMessage = () => `Game ended in a draw!`;
+            const currentPlayerTurn = () => `Your turn (${currentPlayer})`;
+            
+            // Set status display
+            statusDisplay.innerHTML = currentPlayerTurn();
+            
+            // Handle cell click
+            function handleCellClick(clickedCellEvent) {
+                const clickedCell = clickedCellEvent.target;
+                const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+                
+                // Check if the cell is already played or game is not active
+                if (gameState[clickedCellIndex] !== '' || !gameActive) {
+                    return;
+                }
+                
+                // Process player move
+                handlePlayerMove(clickedCell, clickedCellIndex);
+            }
+            
+            // Handle player move
+            function handlePlayerMove(clickedCell, clickedCellIndex) {
+                // Update game state and UI
+                gameState[clickedCellIndex] = currentPlayer;
+                clickedCell.innerHTML = currentPlayer;
+                clickedCell.classList.add('x');
+                
+                // Check for win or draw
+                checkResult();
+                
+                // Switch to AI player
+                currentPlayer = 'O';
+                statusDisplay.innerHTML = "AI's turn";
+                
+                // AI makes its move after a short delay
+                setTimeout(() => handleAIMove(), 500);
+            }
+            
+            // Handle AI move
+            function handleAIMove() {
+                if (!gameActive) return;
+                
+                const difficulty = difficultySelect.value;
+                let aiMove;
+                
+                if (difficulty === 'easy') {
+                    aiMove = getRandomMove();
+                } else if (difficulty === 'medium') {
+                    // 50% chance to make a smart move, 50% random
+                    aiMove = Math.random() > 0.5 ? getBestMove() : getRandomMove();
+                } else {
+                    aiMove = getBestMove(); // Hard - always use minimax
+                }
+                
+                // Update game state and UI
+                gameState[aiMove] = 'O';
+                const cell = document.querySelector(`.cell[data-index="${aiMove}"]`);
+                cell.innerHTML = 'O';
+                cell.classList.add('o');
+                
+                // Check for win or draw
+                checkResult();
+                
+                // Switch back to human player
+                currentPlayer = 'X';
+                statusDisplay.innerHTML = currentPlayerTurn();
+            }
+            
+            // Get a random valid move
+            function getRandomMove() {
+                const availableMoves = gameState
+                    .map((cell, index) => cell === '' ? index : null)
+                    .filter(cell => cell !== null);
+                
+                return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+            
+            // Get the best move using minimax algorithm
+            function getBestMove() {
+                let bestScore = -Infinity;
+                let bestMove;
+                
+                for (let i = 0; i < 9; i++) {
+                    // If the spot is available
+                    if (gameState[i] === '') {
+                        gameState[i] = 'O';
+                        let score = minimax(gameState, 0, false);
+                        gameState[i] = '';
+                        
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = i;
+                        }
+                    }
+                }
+                
+                return bestMove;
+            }
+            
+            // Minimax algorithm
+            function minimax(board, depth, isMaximizing) {
+                // Check for terminal states
+                const result = checkWinner();
+                if (result !== null) {
+                    if (result === 'X') return depth - 10;
+                    if (result === 'O') return 10 - depth;
+                    return 0;
+                }
+                
+                if (isMaximizing) {
+                    let bestScore = -Infinity;
+                    
+                    for (let i = 0; i < 9; i++) {
+                        // If the spot is available
+                        if (board[i] === '') {
+                            board[i] = 'O';
+                            let score = minimax(board, depth + 1, false);
+                            board[i] = '';
+                            bestScore = Math.max(score, bestScore);
+                        }
+                    }
+                    
+                    return bestScore;
+                } else {
+                    let bestScore = Infinity;
+                    
+                    for (let i = 0; i < 9; i++) {
+                        // If the spot is available
+                        if (board[i] === '') {
+                            board[i] = 'X';
+                            let score = minimax(board, depth + 1, true);
+                            board[i] = '';
+                            bestScore = Math.min(score, bestScore);
+                        }
+                    }
+                    
+                    return bestScore;
+                }
+            }
+            
+            // Check for winner
+            function checkWinner() {
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const [a, b, c] = winningConditions[i];
+                    
+                    if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                        // Highlight winning cells
+                        cells[a].classList.add('winning-cell');
+                        cells[b].classList.add('winning-cell');
+                        cells[c].classList.add('winning-cell');
+                        
+                        return gameState[a];
+                    }
+                }
+                
+                // Check for draw
+                return !gameState.includes('') ? 'draw' : null;
+            }
+            
+            // Check game result
+            function checkResult() {
+                const result = checkWinner();
+                
+                if (result === 'X') {
+                    statusDisplay.innerHTML = winMessage();
+                    gameActive = false;
+                    return;
+                }
+                
+                if (result === 'O') {
+                    statusDisplay.innerHTML = loseMessage();
+                    gameActive = false;
+                    return;
+                }
+                
+                if (result === 'draw') {
+                    statusDisplay.innerHTML = drawMessage();
+                    gameActive = false;
+                    return;
+                }
+            }
+            
+            // Restart game
+            function restartGame() {
+                gameActive = true;
+                currentPlayer = 'X';
+                gameState = ['', '', '', '', '', '', '', '', ''];
+                statusDisplay.innerHTML = currentPlayerTurn();
+                
+                cells.forEach(cell => {
+                    cell.innerHTML = '';
+                    cell.classList.remove('x', 'o', 'winning-cell');
+                });
+            }
+            
+            // Event listeners
+            cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+            restartButton.addEventListener('click', restartGame);
+        });
+    </script>
+</body>
+</html>
